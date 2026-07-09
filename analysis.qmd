@@ -13,6 +13,7 @@ library(primer.data)
 library(tidymodels)
 library(broom)
 library(gt)
+library(marginaleffects)
 ```
 
 ```{r}
@@ -46,24 +47,31 @@ fit_att <- linear_reg(engine = "lm") |> fit(att_end ~ treatment, data = trains)
 ```
 
 ```{r}
-#| label: table-fit-att
-#| message: false
+#| label: plot-predictions
 
-tidy(fit_att, conf.int = TRUE) |>
-  select(term, estimate, conf.low, conf.high) |>
-  gt() |>
-  fmt_number(
-    columns = c(estimate, conf.low, conf.high),
-    n_sigfig = 3
-  ) |>
-  tab_header(
-    title = "Effect of Exposure to Spanish-Speaking Confederates on Attitudes",
-    subtitle = "Exposure effect estimate and 95% confidence intervals"
-  ) |>
-  tab_source_note(
-    source_note = "Data source: trains dataset (Enos 2014)"
+plot_predictions(fit_att, condition = "treatment", draw = FALSE) |>
+  ggplot(aes(x = treatment, y = estimate, color = treatment)) +
+  geom_point(size = 4) +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.1, linewidth = 1) +
+  scale_color_manual(values = c("Control" = "#1f77b4", "Treated" = "#ff7f0e")) +
+  labs(
+    title = "Predicted Final Attitude Score (att_end) by Exposure Group",
+    subtitle = "Exposed commuters are estimated to have higher attitude scores compared to the control group",
+    x = "Treatment Group Status",
+    y = "Predicted Attitude Score (att_end)",
+    caption = "Data source: trains dataset (Enos 2014)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14, margin = margin(b = 5)),
+    plot.subtitle = element_text(color = "gray30", size = 10, margin = margin(b = 15)),
+    plot.caption = element_text(face = "italic", size = 8, color = "gray40", margin = margin(t = 15)),
+    axis.title.x = element_text(margin = margin(t = 10)),
+    axis.title.y = element_text(margin = margin(r = 10))
   )
 ```
 
+
 ## Summary
-Does being in the presence of immigrants change your attitude about them? This is an analysis of the attitudes of Boston-area Metra commuters based on whether or not they've been exposed to Spanish confederates. Using data from Ryan Enos' January 2012 randomized experiment on 115 commuters, which were randomly assigned to exposure or non-exposure to Spanish-speaking confederates for two weeks, we seek to estimate the average causal effect of that exposure on anti-immigration attitudes. One potential weakness of this model is how the experiment randomly assigned treatment to certain train platforms, and not to individuals. We modeled attitudes at the end as a linear function of whether or not they were exposed to Spanish speakers.
+Does being in the presence of immigrants change your attitude about them? This is an analysis of the attitudes of Boston-area Metra commuters based on whether or not they've been exposed to Spanish confederates. Using data from Ryan Enos' January 2012 randomized experiment on 115 commuters, which were randomly assigned to exposure or non-exposure to Spanish-speaking confederates for two weeks, we seek to estimate the average causal effect of that exposure on anti-immigration attitudes. One potential weakness of this model is how the experiment randomly assigned treatment to certain train platforms, and not to individuals. We modeled attitudes at the end as a linear function of whether or not they were exposed to Spanish speakers. We estimated an average causal effect of being exposed to Spanish speakers as 1.55. With a confidence interval from 0.51 to 2.58. The estimates could also be wrong since the this data is gathered from only Boston commuters, meaning the confidence interval should be wider.
