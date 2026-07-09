@@ -10,6 +10,8 @@ execute:
 #| message: false
 library(tidyverse)
 library(primer.data)
+library(tidymodels)
+library(broom)
 ```
 
 ```{r}
@@ -43,4 +45,4 @@ glimpse(trains)
 
 
 ## Summary
-Does being in the presence of immigrants change your attitude about them? This is an analysis of the attitudes of Boston-area Metra commuters based on whether or not they've been exposed to Spanish confederates. Using data from Ryan Enos' January 2012 randomized experiment on 115 commuters, which were randomly assigned to exposure or non-exposure to Spanish-speaking confederates for two weeks, we seek to estimate the average causal effect of that exposure on anti-immigration attitudes.
+Does being in the presence of immigrants change your attitude about them? This is an analysis of the attitudes of Boston-area Metra commuters based on whether or not they've been exposed to Spanish confederates. Using data from Ryan Enos' January 2012 randomized experiment on 115 commuters, which were randomly assigned to exposure or non-exposure to Spanish-speaking confederates for two weeks, we seek to estimate the average causal effect of that exposure on anti-immigration attitudes. One potential weakness of this model is how the experiment randomly assigned treatment to certain train platforms, and not to individuals.
